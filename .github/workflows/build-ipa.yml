@@ -8,15 +8,24 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Select latest Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE26" ]; then
+            sudo xcode-select -s "$XCODE26/Contents/Developer"
+          fi
+          xcodebuild -version
+
       - name: Install XcodeGen
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
           fi
 
       - name: Generate Xcode project
